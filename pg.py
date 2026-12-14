@@ -12,7 +12,7 @@ import re
 from urllib.parse import urlsplit, unquote, parse_qsl
 
 from qgis.core import (
-    Qgis, QgsAbstractDatabaseProviderConnection, QgsApplication, QgsCredentials, QgsDataSourceUri, QgsProviderRegistry,
+    Qgis, QgsAbstractDatabaseProviderConnection, QgsApplication, QgsCredentials, QgsDataSourceUri, QgsMessageLog, QgsProviderRegistry,
     QgsWkbTypes,
 )
 
@@ -21,9 +21,10 @@ from .capabilities_parser import PG, LayerInfo, ServiceResult
 from .i18n import tr
 
 _LIBPQ_KEYS = ("host=", "dbname=", "service=", "port=", "user=")
-# Qgis.GeometryType exists since QGIS 3.30; older versions use QgsWkbTypes.NullGeometry / UnknownGeometry
+# Qgis.GeometryType exists since QGIS 3.30; older versions have QgsWkbTypes.GeometryType
 _GT = getattr(Qgis, "GeometryType", None)
-_NO_GEOMETRY = (_GT.Null, _GT.Unknown) if _GT is not None else (QgsWkbTypes.NullGeometry, QgsWkbTypes.UnknownGeometry)
+_NO_GEOMETRY = (_GT.Null, _GT.Unknown) if _GT is not None else (
+    QgsWkbTypes.GeometryType.NullGeometry, QgsWkbTypes.GeometryType.UnknownGeometry)
 SYSTEM_SCHEMAS = {"information_schema", "pg_catalog", "pg_toast", "topology", "tiger", "tiger_data"}
 POSTGIS_TABLES = {"spatial_ref_sys", "geometry_columns", "geography_columns", "raster_columns",
                   "raster_overviews", "layer", "topology"}
@@ -213,6 +214,15 @@ def list_tables(text, authcfg=""):
     return res
 
 
+def _query(conn, sql):
+    """Rows of a small informative query, [] when it fails (e.g. no PostGIS, no permission)."""
+    try:
+        return conn.executeSql(sql)
+    except Exception as e:  # noqa: BLE001 - QgsProviderConnectionException
+        QgsMessageLog.logMessage(f"{sql}: {safe_label(str(e))}", "Power OGC", Qgis.MessageLevel.Info)
+        return []
+
+
 def _server_info(conn):
     """Server and PostGIS versions, encryption, read-only state (every query may fail independently)."""
     sec = service_info.Section(tr("Database server"), side=True)
@@ -224,10 +234,7 @@ def _server_info(conn):
             (tr("Encoding"), "SHOW server_encoding", False),
             (tr("Encrypted connection (SSL)"), "SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()", True),
             (tr("Database open for writing"), "SELECT NOT pg_is_in_recovery()", True)):
-        try:
-            rows = conn.executeSql(sql)
-        except Exception:  # noqa: BLE001 - e.g. no PostGIS, no permission
-            continue
+        rows = _query(conn, sql)
         if rows and rows[0]:
             v = rows[0][0]
             if yes_no:
