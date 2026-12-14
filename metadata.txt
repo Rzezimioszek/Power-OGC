@@ -3,7 +3,7 @@ name=Power OGC
 qgisMinimumVersion=3.28
 qgisMaximumVersion=4.99
 description=One toolbar for WMS, WMTS, WCS, WFS, OGC API, XYZ and vector tiles, ATOM, CSW and PostgreSQL: paste an address, the plugin recognises the source and adds layers.
-version=1.2.0
+version=1.2.1
 author=Łukasz Świątek
 email=lukasz.swiatek1996@gmail.com
 about=Paste an address into the Power OGC toolbar. In Auto mode the plugin recognises the source and probes WMS, WMTS, WCS, WFS, OGC API (Features, Tiles, Maps, Coverages), CSW and ATOM in parallel through the QGIS network manager, so proxy, SSL and authentication configurations work. XYZ tile templates, vector tiles (URL template, TileJSON, style.json, ArcGIS VectorTileServer) and PostgreSQL/PostGIS connections (a saved QGIS connection or a postgresql:// address) are detected from the address. Results are shown as cards with service chips and a details panel: add one or many layers with one click, zoom to the declared extent, browse and download INSPIRE ATOM files, search a CSW catalogue and open the services it lists. The Service tab lists what the whole service supports (paging, filters, formats, limits, operations). The Connections tab loads connections saved in QGIS and saves new ones. Settings: WFS/OGC API paging, page size, feature limit, axis orientation, current map extent only. Layers are created in the background, so slow servers never freeze QGIS. User interface in English and Polish. No external Python dependencies – everything uses QGIS and GDAL. [PL] Wklej adres na pasku narzędzi: wtyczka rozpozna źródło (usługi OGC, kafle, ATOM, CSW, PostgreSQL), pokaże karty z warstwami i pozwoli dodać je jednym kliknięciem.
@@ -12,6 +12,8 @@ repository=https://github.com/Rzezimioszek/Power-OGC
 homepage=https://github.com/Rzezimioszek/Power-OGC
 hasProcessingProvider=no
 changelog=
+	1.2.1
+		* fixes for the QGIS repository checks: Qt6 enum names in the PostgreSQL module, no try/except/continue (Bandit B112)
 	1.2.0
 		* new "Connections" tab: load WMS/WMTS, WFS, OGC API Features, WCS, XYZ, vector tile, CSW and PostgreSQL connections saved in QGIS, with their own authentication, paging and axis settings
 		* "Save in QGIS": add the loaded service to the QGIS connections (passwords are never saved), edit and delete connections
