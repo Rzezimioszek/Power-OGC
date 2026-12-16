@@ -29,6 +29,7 @@ Power OGC recognises what is behind it and lets you add the layers with one clic
    several cards (Ctrl/Shift + click) and use the selection bar.
 4. **Service** tab: what the whole service supports, read from GetCapabilities or the OGC API
    documents – paging, filters, sorting, GetFeatureInfo, formats, limits, operations, provider.
+   It also checks browser access (CORS) – useful for web maps, irrelevant for QGIS itself.
 5. **Connections** tab: connections saved in QGIS – double-click to load, edit or delete. *Save in QGIS…* on the
    Service tab adds the loaded service to them (passwords are never saved).
 6. **Settings** tab: authentication, probe timeout, WFS/OGC API paging, page size,

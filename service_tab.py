@@ -11,6 +11,7 @@ from qgis.PyQt.QtWidgets import (
 )
 from qgis.core import QgsProject
 
+from . import cors
 from . import service_info as SI
 from . import settings as S
 from . import theme
@@ -114,6 +115,7 @@ class ServiceTab(QWidget):
         self._shown = None         # (ServiceResult, number of layers, loaded?) currently on screen
         self._more = {}            # (protocol, url) -> {"sections": […] | None, "error": ""}
         self._fetches = []
+        self._cors = {}            # probed URL -> {"get": (headers, status, error) | None, "options": …}
         self._columns = None
         self._stretch = [0, 0]
 
@@ -136,7 +138,7 @@ class ServiceTab(QWidget):
     def clear(self):
         for f in self._fetches:
             f.abort()
-        self._fetches, self._more, self._services = [], {}, {}
+        self._fetches, self._more, self._services, self._cors = [], {}, {}, {}
         self._proto = self._wanted = self._shown = None
         self._set_pills()
         self._empty()
@@ -204,13 +206,18 @@ class ServiceTab(QWidget):
         more = self._more.get(key)
         sections = (more or {}).get("sections") or res.info or (
             [] if SI.needs_more(res) else SI.basic(res))
-        state = (id(res), len(res.layers), id(sections) if sections else None, (more or {}).get("error"))
+        cors_sec = self._cors_section(res)
+        state = (id(res), len(res.layers), id(sections) if sections else None, (more or {}).get("error"),
+                 tuple(x.value for x in cors_sec.items) if cors_sec else None)
         if state == self._shown and not force:
             return
         self._shown = state
 
         content = QWidget()
         content.setObjectName("powerOgcDetailsContent")
+        # the scroll area takes the height for the actual width (heightForWidth); without this it
+        # would use the minimum size, i.e. every wrapped label at its narrowest = a lot of blank space
+        content.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Ignored)
         outer = QVBoxLayout(content)
         outer.setContentsMargins(2, 2, 6, 8)
         outer.setSpacing(8)
@@ -230,6 +237,8 @@ class ServiceTab(QWidget):
             col.setSpacing(8)
         for i, sec in enumerate(sections):
             (right if sec.side else left).addWidget(self._section(sec, self._extra(res) if i == 0 else None))
+        if cors_sec is not None:
+            (right if sections else left).addWidget(self._section(cors_sec))
         self._stretch = [3 if left.count() else 0, 2 if right.count() else 0]
         for col in (left, right):
             col.addStretch()
@@ -363,14 +372,47 @@ class ServiceTab(QWidget):
             return ""
         more = self._more.get((res.protocol, res.url)) or {}
         lines = [f"{res.label} – {res.title}", res.url]
-        for i, sec in enumerate(more.get("sections") or res.info or SI.basic(res)):
+        sections = list(more.get("sections") or res.info or SI.basic(res))
+        cors_sec = self._cors_section(res, start=False)
+        for i, sec in enumerate(sections + ([cors_sec] if cors_sec else [])):
             lines += ["", sec.title]
-            for p in sec.items + (self._extra(res) if i == 0 else []):
+            for p in sec.items + (self._extra(res) if i == 0 and sec is not cors_sec else []):
                 value = " – ".join(x for x in (_state_text(p.state) if p.state else "", p.value) if x)
                 lines.append(f"  {p.label}: {value}")
         return "\n".join(lines)
 
     # ------------------------------------------------------------------ additional requests
+    def _cors_section(self, res, start=True):
+        """The CORS card of a service; the two header-only requests are sent the first time it is shown."""
+        url = cors.probe_url(res)
+        if not url:
+            return None
+        entry = self._cors.get(url)
+        if entry is None:
+            if not start:
+                return None
+            entry = self._cors[url] = {"get": None, "options": None}
+            timeout = S.get("timeout")
+
+            def done(part, headers, status, error):
+                if self._cors.get(url) is not entry:
+                    return   # another address was loaded meanwhile
+                entry[part] = (headers if isinstance(headers, dict) else {}, status, error)
+                cur = self._services.get(self._proto)
+                if cur is not None and cors.probe_url(cur) == url and None not in (entry["get"], entry["options"]):
+                    self._render()
+
+            # the GET may carry the QGIS authentication (a page would send its own); a preflight never does
+            self._fetches.append(Fetch(
+                url, lambda h, st, e: done("get", h, st, e), authcfg=S.get("authcfg"), timeout_s=timeout,
+                headers={"Origin": cors.ORIGIN}, headers_only=True))
+            self._fetches.append(Fetch(
+                url, lambda h, st, e: done("options", h, st, e), timeout_s=timeout, method="OPTIONS",
+                headers={"Origin": cors.ORIGIN, "Access-Control-Request-Method": cors.PREFLIGHT_METHOD,
+                         "Access-Control-Request-Headers": cors.PREFLIGHT_HEADERS},
+                headers_only=True))
+        return cors.section(url, entry["get"], entry["options"], res.protocol)
+
     def _load_more(self, res, key):
         entry = self._more[key] = {"sections": None, "error": ""}
         authcfg, timeout = S.get("authcfg"), max(MORE_TIMEOUT, S.get("timeout"))

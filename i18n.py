@@ -452,4 +452,41 @@ _PL = {
         "Dodano warstwy ({n}), ale QGIS zostawił hasło w źródle warstwy – zapisze się w pliku projektu jawnym tekstem.",
     "Added {n} layer(s). The password is not saved in the project – when it is opened again, QGIS will ask for it (or use a saved connection with an authentication configuration).":
         "Dodano warstwy ({n}). Hasło nie zapisze się w projekcie – po ponownym otwarciu QGIS o nie zapyta (możesz też użyć zapisanego połączenia z konfiguracją uwierzytelniania).",
+    # CORS
+    "Browser access (CORS)": "Dostęp z przeglądarki (CORS)",
+    "Matters for web pages on other domains (OpenLayers, Leaflet, MapLibre…). QGIS and other desktop programs are not affected.":
+        "Ma znaczenie dla stron WWW w innych domenach (OpenLayers, Leaflet, MapLibre…). Nie dotyczy QGIS ani innych programów desktopowych.",
+    "Checking…": "Sprawdzanie…",
+    "Requests from other domains": "Zapytania z innych domen",
+    "all domains (Access-Control-Allow-Origin: *)": "wszystkie domeny (Access-Control-Allow-Origin: *)",
+    "all domains – the server repeats the page's domain": "wszystkie domeny – serwer odsyła domenę strony",
+    "Vary: Origin": "Vary: Origin",
+    "missing – caches may give one domain an answer meant for another":
+        "brak – pamięć podręczna może podać jednej domenie odpowiedź przeznaczoną dla innej",
+    "A server that repeats the Origin should send 'Vary: Origin'.":
+        "Serwer, który odsyła Origin, powinien wysyłać nagłówek 'Vary: Origin'.",
+    "only: {value}": "tylko: {value}",
+    "Pages on other domains are blocked.": "Strony w innych domenach są blokowane.",
+    "blocked – browsers do not let pages read the responses": "zablokowane – przeglądarki nie pozwolą stronom odczytać odpowiedzi",
+    "Images (WMS GetMap, tiles) can still be shown; reading data (GetFeatureInfo, WFS, JSON, pixels) needs a proxy.":
+        "Obrazy (WMS GetMap, kafle) nadal da się wyświetlić; odczyt danych (GetFeatureInfo, WFS, JSON, piksele) wymaga serwera pośredniczącego (proxy).",
+    "With login (cookies, HTTP authentication)": "Z logowaniem (ciasteczka, uwierzytelnianie HTTP)",
+    "not allowed": "niedozwolone",
+    "Access-Control-Allow-Credentials: true together with a named origin.":
+        "Access-Control-Allow-Credentials: true razem z konkretną domeną.",
+    "Headers readable by scripts": "Nagłówki dostępne dla skryptów",
+    "Preflight requests (POST, own headers)": "Zapytania wstępne (POST, własne nagłówki)",
+    "A browser asks with OPTIONS before POST with an XML/JSON body (e.g. WFS GetFeature in POST) or before sending headers such as Authorization.":
+        "Przeglądarka pyta zapytaniem OPTIONS przed POST z treścią XML/JSON (np. WFS GetFeature w POST) albo przed wysłaniem nagłówków takich jak Authorization.",
+    "blocked": "zablokowane",
+    "the server answers OPTIONS with HTTP {status}": "serwer odpowiada na OPTIONS kodem HTTP {status}",
+    "methods: {list}": "metody: {list}",
+    "headers: {list}": "nagłówki: {list}",
+    "remembered for {n} s": "zapamiętywane przez {n} s",
+    "HTTPS": "HTTPS",
+    "pages served over HTTPS cannot use an http:// address (mixed content)":
+        "strony serwowane przez HTTPS nie mogą korzystać z adresu http:// (mixed content)",
+    "Checked": "Sprawdzono",
+    "Content-Type header not allowed": "nagłówek Content-Type niedozwolony",
+    "not checked: {error}": "nie sprawdzono: {error}",
 }
